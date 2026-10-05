@@ -18,12 +18,12 @@
       font-family: 'Prompt', sans-serif;
     }
     
-    /* A4 Preview Container - Strictly single page */
+    /* A4 Preview Container */
     .a4-sheet {
       width: 210mm;
       height: 296mm;
       max-height: 296mm;
-      padding: 10mm 14mm 8mm 14mm;
+      padding: 12mm 15mm 10mm 15mm;
       margin: 0 auto;
       background: white;
       box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
@@ -69,7 +69,7 @@
         width: 210mm !important;
         height: 296mm !important;
         max-height: 296mm !important;
-        padding: 10mm 14mm 8mm 14mm !important;
+        padding: 12mm 15mm 10mm 15mm !important;
         page-break-after: avoid !important;
         page-break-before: avoid !important;
         page-break-inside: avoid !important;
@@ -79,84 +79,151 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
+  <!-- Header Bar -->
   <header class="bg-indigo-900 text-white shadow-md sticky top-0 z-50 no-print">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
       <div class="flex items-center space-x-3">
         <i class="fa-solid fa-file-invoice-dollar text-2xl text-amber-400"></i>
         <div>
           <h1 class="text-lg font-bold">ระบบออกใบแจ้งหนี้อัตโนมัติ (Invoice Generator)</h1>
-          <p class="text-xs text-indigo-200">สร้างใบแจ้งหนี้สำหรับ Gravity Game Tech มาตรฐาน 1 หน้า A4</p>
+          <p class="text-xs text-indigo-200">สร้างและพิมพ์ใบแจ้งหนี้ A4 หน้าเดียวจบ พร้อมระบบบันทึกประวัติ 5 ครั้งล่าสุด</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
+        <button onclick="openHistoryModal()" class="bg-indigo-800 hover:bg-indigo-700 text-white font-medium px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 border border-indigo-600 transition shadow">
+          <i class="fa-solid fa-clock-rotate-left text-amber-400"></i> ประวัติล่าสุด (<span id="historyBadge">0</span>/5)
+        </button>
+        <button onclick="manualSaveHistory()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 transition shadow">
+          <i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล
+        </button>
         <button onclick="handlePrint()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-4 py-2 rounded-lg text-sm flex items-center gap-2 shadow transition-all">
-          <i class="fa-solid fa-print"></i> พิมพ์ / บันทึก PDF (1 หน้า)
+          <i class="fa-solid fa-print"></i> พิมพ์ / บันทึก PDF
         </button>
       </div>
     </div>
   </header>
 
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed top-16 right-5 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-xl border border-slate-700 z-50 hidden transition-all duration-300">
+    <span id="toastMsg">บันทึกเรียบร้อย</span>
+  </div>
+
   <div class="main-container max-w-7xl mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
+    <!-- LEFT PANEL: Editor Inputs (No-Print) -->
     <div class="lg:col-span-5 space-y-4 no-print">
       
-      <!-- Issuer Profile with Signature Upload -->
+      <!-- Issuer Profile -->
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-2.5">
         <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2 font-heading border-b pb-2">
           <i class="fa-solid fa-building text-indigo-600"></i> ข้อมูลผู้ออกเอกสาร (ผู้ให้บริการ)
         </h2>
         <div class="space-y-2 text-xs">
           <div>
-            <label class="font-semibold text-slate-600">ชื่อร้านค้า / บริษัท / ชื่อคุณ *</label>
-            <input type="text" id="issuerName" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:outline-none" value="นายเกษมสุข กลิ่นจันทร์">
+            <label class="font-semibold text-slate-600">ชื่อร้านค้า / บริษัท / ชื่อคุณ</label>
+            <input type="text" id="issuerName" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:outline-none" value="บจก. ดิจิทัล สมาร์ท โซลูชั่น">
           </div>
           <div>
-            <div class="flex justify-between items-center">
-              <label class="font-semibold text-slate-600">ที่อยู่ *</label>
-              <span class="text-[10px] text-red-500 font-semibold">* ที่อยู่ที่กรอกต้องตรงกับสัญญาเท่านั้น</span>
-            </div>
-            <textarea id="issuerAddress" rows="2" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:outline-none">123/45 ถนนสุขุมวิท แขวงคลองตันเหนือ เขตวัฒนา กรุงเทพฯ 10110</textarea>
-            <p class="text-[10px] text-red-600 mt-0.5 flex items-center gap-1 font-medium">
-              <i class="fa-solid fa-circle-exclamation"></i> หมายเหตุ: ที่อยู่ที่กรอกต้องตรงกับสัญญาเท่านั้น
+            <label class="font-semibold text-slate-600">ที่อยู่</label>
+            <textarea id="issuerAddress" rows="2" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:outline-none">123/45 ถนนสีลม แขวงสีลม เขตบางรัก กรุงเทพมหานคร 10500</textarea>
+            <p class="text-[11px] text-rose-600 font-bold mt-1 flex items-center gap-1">
+              <i class="fa-solid fa-circle-exclamation"></i> ที่อยู่ที่กรอกต้องตรงกับสัญญาเท่านั้น
             </p>
           </div>
-          
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="font-semibold text-slate-600">เบอร์โทรศัพท์ *</label>
+              <label class="font-semibold text-slate-600">เบอร์โทรศัพท์</label>
               <input type="text" id="issuerPhone" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-md" value="081-234-5678">
             </div>
             <div>
-              <label class="font-semibold text-slate-600">อีเมล (Email) *</label>
-              <input type="email" id="issuerEmail" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500" value="kasemsuk@example.com" placeholder="name@domain.com">
+              <label class="font-semibold text-slate-600">อีเมล (Email)</label>
+              <input type="email" id="issuerEmail" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-md" value="contact@digitalsmart.co.th">
             </div>
           </div>
-
           <div>
-            <label class="font-bold text-slate-700 flex items-center gap-1">
-              TAX ID / เลขประจำตัวผู้เสียภาษี <span class="text-red-500">* (จำเป็นต้องกรอกทุกคน)</span>
+            <label class="font-semibold text-slate-700 flex items-center justify-between">
+              <span>TAX ID / เลขประจำตัวผู้เสียภาษี <span class="text-rose-600 font-bold">*</span></span>
+              <span class="text-[10px] text-rose-500 font-bold">จำเป็นต้องกรอกทุกคน</span>
             </label>
-            <input type="text" id="issuerTaxId" maxlength="13" class="w-full mt-1 px-3 py-1.5 border border-amber-400 bg-amber-50/30 rounded-md font-mono focus:ring-2 focus:ring-indigo-500 font-semibold text-slate-900" value="1100500123456" placeholder="กรอกเลขประจำตัว 13 หลัก">
+            <input type="text" id="issuerTaxId" required class="w-full mt-1 px-3 py-1.5 border border-rose-300 bg-rose-50/30 rounded-md focus:ring-2 focus:ring-rose-400 font-mono font-bold" value="0105563089123">
           </div>
-
           <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
             <div>
-              <label class="font-semibold text-slate-600">โลโก้ (Logo)</label>
-              <input type="file" id="logoInput" accept="image/*" class="w-full mt-1 text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 text-[11px]">
+              <label class="font-semibold text-slate-600">โลโก้ (ไฟล์รูปภาพ)</label>
+              <input type="file" id="logoInput" accept="image/*" class="w-full mt-1 text-[11px] text-slate-500 file:mr-1 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
             </div>
             <div>
-              <div class="flex justify-between items-center">
-                <label class="font-semibold text-slate-700 flex items-center gap-1">
-                  <i class="fa-solid fa-signature text-indigo-600"></i> ลายเซ็นผู้ออกเอกสาร
-                </label>
-                <button type="button" id="btnRemoveSignature" onclick="removeSignature()" class="text-[10px] text-red-500 hover:text-red-700 hidden">
-                  <i class="fa-solid fa-trash-can"></i> ลบ
-                </button>
-              </div>
-              <input type="file" id="signatureInput" accept="image/*" class="w-full mt-1 text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 text-[11px]">
-              <span class="text-[10px] text-slate-400 block mt-0.5">แนะนำ: PNG พื้นหลังโปร่งใส</span>
+              <label class="font-semibold text-slate-600 flex justify-between items-center">
+                <span>รูปลำดับลายเซ็น</span>
+                <button type="button" id="btnRemoveSig" onclick="removeSignature()" class="text-rose-500 text-[10px] hover:underline hidden">ลบรูป</button>
+              </label>
+              <input type="file" id="sigInput" accept="image/*" class="w-full mt-1 text-[11px] text-slate-500 file:mr-1 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- Project & Working Period Section -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-2.5">
+        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2 font-heading border-b pb-2">
+          <i class="fa-solid fa-gamepad text-indigo-600"></i> โปรเจ็ค & ระยะเวลาการทำงาน (Project)
+        </h2>
+        <div class="space-y-2 text-xs">
+          <div>
+            <label class="font-semibold text-slate-600">เลือกเกม (Game Title)</label>
+            <select id="projectGame" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-md font-semibold text-indigo-950 focus:ring-2 focus:ring-indigo-500">
+              <option value="Ragnarok Online (Class4)">Ragnarok Online (Class4)</option>
+              <option value="Ragnarok Classic">Ragnarok Classic</option>
+              <option value="Ragnarok Landverse">Ragnarok Landverse</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-600">รายละเอียดแคมเปญ / ชื่องานเพิ่มเติม</label>
+            <input type="text" id="projectDetails" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-md" placeholder="เช่น แคมเปญโปรโมตอัปเดตเซิร์ฟเวอร์ใหม่">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="font-semibold text-slate-600">วันที่เริ่มงาน (Start)</label>
+              <input type="date" id="workStartDate" class="w-full mt-1 px-2.5 py-1.5 border border-slate-300 rounded-md">
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600">ทำงานถึงวันที่ (End)</label>
+              <input type="date" id="workEndDate" class="w-full mt-1 px-2.5 py-1.5 border border-slate-300 rounded-md">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Details Editor -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-2.5">
+        <div class="flex items-center justify-between border-b pb-2">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2 font-heading">
+            <i class="fa-solid fa-money-check-dollar text-emerald-600"></i> ข้อมูลการชำระเงิน (Payment Details)
+          </h2>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="font-semibold text-slate-600">Bank : (ธนาคาร)</label>
+              <input type="text" id="payBank" class="w-full mt-1 px-2.5 py-1.5 border border-slate-300 rounded-md" value="ธนาคารกสิกรไทย (KBANK)">
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600">Branch : (สาขา)</label>
+              <input type="text" id="payBranch" class="w-full mt-1 px-2.5 py-1.5 border border-slate-300 rounded-md" value="สาขาสีลม">
+            </div>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-600">Account Name : (ชื่อบัญชี)</label>
+            <input type="text" id="payAccountName" class="w-full mt-1 px-2.5 py-1.5 border border-slate-300 rounded-md" value="บจก. ดิจิทัล สมาร์ท โซลูชั่น">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-600">Account No. : (เลขที่บัญชี)</label>
+            <input type="text" id="payAccountNo" class="w-full mt-1 px-2.5 py-1.5 border border-slate-300 rounded-md font-mono" value="098-7-65432-1">
+          </div>
+          <p class="text-[11px] text-rose-600 font-bold mt-1 flex items-start gap-1">
+            <i class="fa-solid fa-triangle-exclamation mt-0.5"></i> 
+            <span>ผู้รับเงินต้องตรงกับสัญญาเท่านั้น ถ้าต้องการเปลี่ยนต้องติดต่อก่อน 30 วันล่วงหน้า</span>
+          </p>
         </div>
       </div>
 
@@ -175,101 +242,27 @@
         </div>
       </div>
 
-      <!-- Payment Details with Red Notice -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-2.5">
-        <div class="flex items-center justify-between border-b pb-2">
-          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2 font-heading">
-            <i class="fa-solid fa-building-columns text-emerald-600"></i> ข้อมูลการชำระเงิน (Payment Details)
-          </h2>
-          <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">กรอกเองได้</span>
-        </div>
-        <div class="p-2 bg-red-50 border border-red-200 rounded text-red-600 text-[11px] font-medium flex items-start gap-1.5">
-          <i class="fa-solid fa-triangle-exclamation mt-0.5 flex-shrink-0"></i>
-          <span>* ผู้รับเงินต้องตรงกับสัญญาเท่านั้น ถ้าต้องการเปลี่ยนต้องติดต่อก่อน 30 วันล่วงหน้า</span>
-        </div>
-        <div class="space-y-2 text-xs">
-          <div>
-            <label class="font-semibold text-slate-600">Bank :</label>
-            <input type="text" id="payBank" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="ธนาคารกสิกรไทย (KBANK)">
-          </div>
-          <div>
-            <label class="font-semibold text-slate-600">Account Name :</label>
-            <input type="text" id="payAccName" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="นายเกษมสุข กลิ่นจันทร์">
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="font-semibold text-slate-600">Account No. :</label>
-              <input type="text" id="payAccNo" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-md font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="098-7-65432-1">
-            </div>
-            <div>
-              <label class="font-semibold text-slate-600">Branch :</label>
-              <input type="text" id="payBranch" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="สุขุมวิท 21">
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Document Metadata with Game Selector & Working Period -->
+      <!-- Document Metadata -->
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
         <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2 font-heading border-b pb-2">
-          <i class="fa-solid fa-gamepad text-indigo-600"></i> ข้อมูลโปรเจ็ค & วันที่
+          <i class="fa-solid fa-calendar-days text-indigo-600"></i> วันที่และเลขที่เอกสาร
         </h2>
-        <div class="space-y-2 text-xs">
-          
-          <!-- Game Selection Dropdown -->
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
           <div>
-            <label class="font-bold text-indigo-950 flex items-center gap-1">
-              <i class="fa-solid fa-dice-d20 text-indigo-600"></i> เลือกเกม (Game Project) : *
-            </label>
-            <select id="gameSelect" class="w-full mt-1 px-3 py-1.5 border border-indigo-400 bg-indigo-50/50 rounded-md text-xs font-bold text-indigo-950 focus:ring-2 focus:ring-indigo-500">
-              <option value="Ragnarok Online (Class4)">Ragnarok Online (Class4)</option>
-              <option value="Ragnarok Classic">Ragnarok Classic</option>
-              <option value="Ragnarok Landverse">Ragnarok Landverse</option>
-            </select>
+            <label class="font-semibold text-slate-600">ประเภทเอกสาร (ล็อค)</label>
+            <input type="text" readonly class="w-full mt-1 px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded-md font-bold text-indigo-950 cursor-not-allowed" value="INVOICE / ใบแจ้งหนี้">
           </div>
-
-          <!-- Campaign / Project Detail Field -->
           <div>
-            <label class="font-semibold text-slate-700 flex items-center gap-1">
-              <i class="fa-solid fa-bullhorn text-indigo-500"></i> รายละเอียดแคมเปญ / ชื่องานเพิ่มเติม :
-            </label>
-            <input type="text" id="projectDetail" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-md text-xs font-medium text-slate-800 focus:ring-2 focus:ring-indigo-500" value="Influencer Live Stream Promotion & Content Production" placeholder="เช่น Live Stream ประจำสัปดาห์ / Content Review">
+            <label class="font-semibold text-slate-600">เลขที่เอกสาร (คำนวณอัตโนมัติ)</label>
+            <input type="text" id="invoiceNumber" class="w-full mt-1 px-2.5 py-1.5 border border-slate-300 rounded-md font-mono bg-slate-50 font-semibold text-slate-800">
           </div>
-          
-          <!-- Working Period Fields -->
-          <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
-            <label class="font-semibold text-slate-700 flex items-center gap-1.5">
-              <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> ระยะเวลาการทำงาน (Working Period) :
-            </label>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <span class="text-[11px] text-slate-500 block mb-0.5">วันที่เริ่มงาน (Start Date)</span>
-                <input type="date" id="workStartDate" class="w-full px-2 py-1 border border-slate-300 rounded text-xs focus:ring-2 focus:ring-indigo-500">
-              </div>
-              <div>
-                <span class="text-[11px] text-slate-500 block mb-0.5">ทำงานถึงวันที่ (End Date)</span>
-                <input type="date" id="workEndDate" class="w-full px-2 py-1 border border-slate-300 rounded text-xs focus:ring-2 focus:ring-indigo-500">
-              </div>
-            </div>
+          <div>
+            <label class="font-semibold text-slate-600">วันที่ออกเอกสาร</label>
+            <input type="date" id="invoiceDate" class="w-full mt-1 px-2.5 py-1.5 border border-slate-300 rounded-md">
           </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="font-semibold text-slate-600">ประเภทเอกสาร (ล็อค)</label>
-              <input type="text" readonly class="w-full mt-1 px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded-md font-bold text-indigo-950 cursor-not-allowed" value="INVOICE / ใบแจ้งหนี้">
-            </div>
-            <div>
-              <label class="font-semibold text-slate-600">เลขที่เอกสาร (ตามวันที่)</label>
-              <input type="text" id="invoiceNumber" class="w-full mt-1 px-2.5 py-1.5 border border-slate-300 rounded-md font-mono bg-slate-50 font-semibold text-slate-800">
-            </div>
-            <div>
-              <label class="font-semibold text-slate-600">วันที่ออกเอกสาร</label>
-              <input type="date" id="invoiceDate" class="w-full mt-1 px-2.5 py-1.5 border border-slate-300 rounded-md">
-            </div>
-            <div>
-              <label class="font-semibold text-slate-600">วันครบกำหนด (+30 วัน)</label>
-              <input type="date" id="dueDate" readonly class="w-full mt-1 px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded-md font-semibold text-indigo-950 cursor-not-allowed">
-            </div>
+          <div>
+            <label class="font-semibold text-slate-600">วันครบกำหนด (+30 วัน อัตโนมัติ)</label>
+            <input type="date" id="dueDate" readonly class="w-full mt-1 px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded-md font-semibold text-indigo-950 cursor-not-allowed">
           </div>
         </div>
       </div>
@@ -284,8 +277,8 @@
             + เพิ่มรายการ
           </button>
         </div>
-        <div id="itemInputsContainer" class="space-y-2 max-h-36 overflow-y-auto pr-1">
-          <!-- Dynamically generated items -->
+        <div id="itemInputsContainer" class="space-y-2 max-h-44 overflow-y-auto pr-1">
+          <!-- Dynamic Items -->
         </div>
       </div>
 
@@ -328,27 +321,24 @@
         <div class="flex-1 flex flex-col justify-start">
           
           <!-- Sheet Header -->
-          <div class="flex justify-between items-start border-b border-slate-200 pb-2">
-            <div class="flex items-start gap-2.5 max-w-[65%]">
-              <img id="previewLogo" class="h-12 w-auto max-w-[100px] object-contain hidden" alt="Logo">
+          <div class="flex justify-between items-start border-b border-slate-200 pb-2.5">
+            <div class="flex items-start gap-3">
+              <img id="previewLogo" class="h-14 w-auto max-w-[120px] object-contain hidden" alt="Logo">
               <div>
-                <h2 id="prevIssuerName" class="text-sm font-bold text-slate-900 leading-tight"></h2>
-                <p id="prevIssuerAddress" class="text-[10px] text-slate-600 mt-0.5 leading-snug whitespace-pre-line"></p>
-                <!-- Red notice under address on sheet -->
-                <p class="text-[9px] text-red-600 font-semibold mt-0.5 leading-none">
-                  * ที่อยู่ที่กรอกต้องตรงกับสัญญาเท่านั้น
-                </p>
-                <div class="text-[10px] text-slate-600 mt-1 flex flex-wrap gap-x-2 gap-y-0.5 leading-none">
+                <h2 id="prevIssuerName" class="text-base font-bold text-slate-900 leading-tight"></h2>
+                <p id="prevIssuerAddress" class="text-[10px] text-slate-600 mt-0.5 leading-tight max-w-sm whitespace-pre-line"></p>
+                <p class="text-[9px] text-rose-600 font-bold mt-0.5">* ที่อยู่ที่กรอกต้องตรงกับสัญญาเท่านั้น</p>
+                <div class="text-[10px] text-slate-600 mt-0.5 flex flex-wrap gap-x-2.5">
                   <span id="prevIssuerPhone"></span>
                   <span id="prevIssuerEmail"></span>
-                  <span id="prevIssuerTaxId" class="font-medium text-slate-800"></span>
+                  <span id="prevIssuerTaxId" class="font-bold text-slate-800"></span>
                 </div>
               </div>
             </div>
 
             <div class="text-right">
-              <h1 class="text-lg font-bold tracking-tight text-indigo-950 font-heading leading-tight">INVOICE</h1>
-              <p class="text-[10px] font-semibold text-slate-500">ใบแจ้งหนี้</p>
+              <h1 class="text-xl font-bold tracking-tight text-indigo-950 font-heading">INVOICE</h1>
+              <p class="text-[11px] font-semibold text-slate-500">ใบแจ้งหนี้</p>
               <div class="mt-1 space-y-0.5 text-[10px]">
                 <p><span class="text-slate-500 font-medium">เลขที่:</span> <span id="prevInvoiceNo" class="font-bold text-slate-900 font-mono"></span></p>
                 <p><span class="text-slate-500 font-medium">วันที่:</span> <span id="prevInvoiceDate" class="text-slate-800"></span></p>
@@ -357,50 +347,43 @@
             </div>
           </div>
 
-          <!-- Project & Customer Grid -->
-          <div class="my-2 space-y-1.5">
-            
-            <!-- Project / Game Project Bar with Working Period -->
-            <div class="p-1.5 bg-indigo-50/70 border border-indigo-200 rounded text-[10px] space-y-0.5">
-              <div class="flex items-center gap-1.5">
-                <span class="font-bold text-indigo-950 flex-shrink-0 flex items-center gap-1 font-heading">
-                  <i class="fa-solid fa-gamepad text-indigo-600"></i> Project / หัวข้อโปรเจ็ค:
-                </span>
-                <span id="prevGameName" class="font-bold text-indigo-900 bg-indigo-100/80 px-1.5 py-0.5 rounded border border-indigo-300"></span>
-                <span id="prevProjectDetail" class="font-medium text-slate-700 truncate"></span>
-              </div>
-              <div id="prevWorkPeriodContainer" class="flex items-center gap-1.5 text-slate-600 text-[9.5px] pl-4">
-                <i class="fa-solid fa-calendar-check text-indigo-600 text-[9px]"></i>
-                <span class="font-medium text-slate-500">ระยะเวลาการทำงาน:</span>
-                <span id="prevWorkPeriod" class="font-semibold text-indigo-950 font-mono"></span>
-              </div>
+          <!-- Customer Info (LOCKED GRAVITY GAME TECH) -->
+          <div class="my-2 p-2 bg-slate-50 rounded border border-slate-200 text-[10px]">
+            <span class="font-bold text-slate-400 uppercase tracking-wider block text-[8px] mb-0.5">ลูกค้า / Bill To:</span>
+            <div class="font-bold text-slate-900 text-xs">Gravity Game Tech Co., Ltd. (Head Office)</div>
+            <div class="text-slate-700 leading-snug">
+              159/13 ถนนสุขุมวิท 21 (อโศก) แขวงคลองเตยเหนือ เขตวัฒนา กรุงเทพมหานคร 10110
             </div>
+            <div class="flex gap-4 mt-0.5 text-slate-600">
+              <span>โทรศัพท์: 02-126-7966</span>
+              <span>TAX ID: 0105562018721</span>
+            </div>
+          </div>
 
-            <!-- Customer Info (LOCKED GRAVITY GAME TECH) -->
-            <div class="p-2 bg-slate-50 rounded border border-slate-200 text-[10.5px]">
-              <div class="flex justify-between items-center">
-                <span class="font-bold text-slate-400 uppercase tracking-wider block text-[9px]">ลูกค้า / Bill To:</span>
-              </div>
-              <div class="font-bold text-slate-900 text-xs">Gravity Game Tech Co., Ltd. (Head Office)</div>
-              <div class="text-slate-700 leading-snug">
-                159/13 ถนนสุขุมวิท 21 (อโศก) แขวงคลองเตยเหนือ เขตวัฒนา กรุงเทพมหานคร 10110
-              </div>
-              <div class="flex gap-4 mt-0.5 text-slate-600">
-                <span>โทรศัพท์: 02-126-7966</span>
-                <span>TAX ID: 0105562018721</span>
-              </div>
+          <!-- Project & Period Highlight Bar -->
+          <div class="mb-2 px-2.5 py-1.5 bg-indigo-50/70 border border-indigo-200 rounded text-[10px] flex flex-wrap justify-between items-center gap-1.5">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-indigo-900 flex items-center gap-1">
+                <i class="fa-solid fa-gamepad text-indigo-600"></i> Project:
+              </span>
+              <span id="prevProjectGame" class="font-bold text-indigo-800 bg-white px-2 py-0.5 rounded border border-indigo-300"></span>
+              <span id="prevProjectDetails" class="text-slate-700 font-medium"></span>
+            </div>
+            <div class="text-slate-600 font-medium text-[9px] flex items-center gap-1" id="prevPeriodWrapper">
+              <i class="fa-regular fa-calendar-check text-indigo-600"></i> 
+              <span id="prevWorkPeriod"></span>
             </div>
           </div>
 
           <!-- Items Table -->
-          <table class="w-full text-[10.5px] text-left border-collapse my-1.5">
+          <table class="w-full text-[10px] text-left border-collapse my-1">
             <thead>
               <tr class="bg-indigo-900 text-white font-heading">
                 <th class="py-1 px-2 rounded-l text-center w-8">ลำดับ</th>
                 <th class="py-1 px-2">รายละเอียด (Description)</th>
                 <th class="py-1 px-2 text-right w-12">จำนวน</th>
                 <th class="py-1 px-2 text-right w-20">ราคา/หน่วย</th>
-                <th class="py-1 px-2 rounded-r text-right w-20">จำนวนเงิน</th>
+                <th class="py-1 px-2 rounded-r text-right w-24">จำนวนเงิน</th>
               </tr>
             </thead>
             <tbody id="previewItemsBody" class="divide-y divide-slate-200">
@@ -408,33 +391,31 @@
             </tbody>
           </table>
 
-          <div class="grid grid-cols-12 gap-2 mt-1 pt-1.5 border-t border-slate-200">
+          <!-- Financial Totals & Payment Info Section -->
+          <div class="grid grid-cols-12 gap-3 mt-1.5 pt-1.5 border-t border-slate-200">
             
-            <!-- LEFT: Bank Info (Total in words removed) -->
+            <!-- LEFT: Bank Info -->
             <div class="col-span-7">
-              <!-- Live Bank Transfer Info strictly formatted with Bank, Account Name, Account No., Branch -->
-              <div class="bg-emerald-50/70 p-2.5 rounded-lg border border-emerald-300 text-[10.5px] space-y-1 h-full flex flex-col justify-between">
-                <div>
-                  <div class="flex items-center gap-1.5 text-emerald-900 font-bold border-b border-emerald-200 pb-1">
-                    <i class="fa-solid fa-building-columns text-emerald-700"></i>
-                    <span>ข้อมูลการชำระเงิน (Payment Details)</span>
-                  </div>
-                  <div class="grid grid-cols-1 gap-y-0.5 text-slate-800 pt-1">
-                    <p><span class="font-bold text-slate-700">Bank :</span> <span id="prevPayBank"></span></p>
-                    <p><span class="font-bold text-slate-700">Account Name :</span> <span id="prevPayAccName"></span></p>
-                    <p><span class="font-bold text-slate-700">Account No. :</span> <span id="prevPayAccNo" class="font-bold text-slate-900 font-mono text-[11px]"></span></p>
-                    <p><span class="font-bold text-slate-700">Branch :</span> <span id="prevPayBranch"></span></p>
-                  </div>
+              <div class="bg-emerald-50/60 p-2 rounded-lg border border-emerald-300 text-[10px] space-y-0.5">
+                <div class="flex items-center justify-between border-b border-emerald-200/80 pb-0.5">
+                  <span class="text-emerald-900 font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-building-columns text-emerald-700"></i> ข้อมูลการชำระเงิน (Payment Details)
+                  </span>
                 </div>
-                <!-- Red notice under payment details -->
-                <p class="text-[9px] text-red-600 font-semibold pt-1 border-t border-emerald-200 leading-tight">
+                <div class="grid grid-cols-2 gap-x-2 pt-0.5 text-slate-800">
+                  <p><span class="font-semibold text-slate-600">Bank :</span> <span id="prevPayBank"></span></p>
+                  <p><span class="font-semibold text-slate-600">Branch :</span> <span id="prevPayBranch"></span></p>
+                </div>
+                <p class="text-slate-800"><span class="font-semibold text-slate-600">Account Name :</span> <span id="prevPayAccountName" class="font-bold"></span></p>
+                <p class="text-slate-800"><span class="font-semibold text-slate-600">Account No. :</span> <span id="prevPayAccountNo" class="font-mono font-bold text-slate-900"></span></p>
+                <p class="text-[8.5px] text-rose-600 font-bold leading-tight pt-0.5">
                   * ผู้รับเงินต้องตรงกับสัญญาเท่านั้น ถ้าต้องการเปลี่ยนต้องติดต่อก่อน 30 วันล่วงหน้า
                 </p>
               </div>
             </div>
 
             <!-- RIGHT: Calculation Box -->
-            <div class="col-span-5 space-y-0.5 text-[10.5px]">
+            <div class="col-span-5 space-y-0.5 text-[10px]">
               <div class="flex justify-between text-slate-600">
                 <span>รวมเป็นเงิน (Subtotal):</span>
                 <span id="prevSubtotal" class="font-mono">0.00</span>
@@ -447,7 +428,7 @@
                 <span>ภาษีมูลค่าเพิ่ม (VAT 7%):</span>
                 <span id="prevVat" class="font-mono">0.00</span>
               </div>
-              <div class="flex justify-between text-xs font-bold text-slate-900 border-t border-b border-slate-300 py-0.5">
+              <div class="flex justify-between text-xs font-bold text-slate-900 border-t border-b border-slate-300 py-1">
                 <span>ยอดรวมทั้งสิ้น (Grand Total):</span>
                 <span id="prevGrandTotal" class="font-mono text-indigo-900">0.00</span>
               </div>
@@ -455,7 +436,7 @@
                 <span id="labelWht">หัก ณ ที่จ่าย 3%:</span>
                 <span id="prevWht" class="font-mono">-0.00</span>
               </div>
-              <div id="rowNetPayable" class="flex justify-between text-[10.5px] font-bold text-indigo-950 pt-0.5 hidden">
+              <div id="rowNetPayable" class="flex justify-between text-[11px] font-bold text-indigo-950 pt-0.5 hidden">
                 <span>ยอดชำระสุทธิ (Net Payable):</span>
                 <span id="prevNetPayable" class="font-mono text-emerald-700">0.00</span>
               </div>
@@ -470,22 +451,19 @@
 
         </div>
 
-        <!-- BOTTOM SECTION: Signatures with Gravity Game Tech and Issuer Signature -->
-        <div class="grid grid-cols-2 gap-8 text-center text-[10px] pt-1.5 border-t border-slate-200 mt-1">
-          <!-- Customer Signature (Locked: Gravity Game Tech) -->
+        <!-- BOTTOM SECTION: Signatures -->
+        <div class="grid grid-cols-2 gap-8 text-center text-[10px] pt-2 border-t border-slate-200 mt-2">
+          <!-- Customer Signature -->
           <div>
-            <div class="h-10 flex items-end justify-center">
-              <div class="border-b border-dashed border-slate-400 w-36"></div>
-            </div>
-            <p class="mt-1 font-medium text-slate-700">Gravity Game Tech</p>
+            <div class="h-8 border-b border-dashed border-slate-400 mx-auto w-36"></div>
+            <p class="mt-1 font-bold text-slate-800">Gravity Game Tech</p>
             <p class="text-[8.5px] text-slate-400">วันที่: ..... / ..... / .........</p>
           </div>
 
-          <!-- Issuer Signature with Uploaded Graphic -->
+          <!-- Issuer Signature -->
           <div>
-            <div class="h-10 flex flex-col items-center justify-end relative">
-              <img id="previewSignature" class="max-h-9 max-w-[120px] object-contain mb-0.5 hidden" alt="Signature">
-              <div class="border-b border-dashed border-slate-400 w-36"></div>
+            <div class="h-8 border-b border-dashed border-slate-400 mx-auto w-36 flex items-end justify-center">
+              <img id="previewSignature" class="max-h-8 max-w-[120px] object-contain mb-0.5 hidden" alt="Signature">
             </div>
             <p class="mt-1 font-medium text-slate-700">ผู้ออกเอกสาร / ผู้ให้บริการ</p>
             <p class="text-[8.5px] text-slate-400">วันที่: ..... / ..... / .........</p>
@@ -497,30 +475,48 @@
 
   </div>
 
+  <!-- History Modal -->
+  <div id="historyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+    <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-3.5 bg-indigo-900 text-white flex justify-between items-center">
+        <h3 class="font-bold text-sm flex items-center gap-2 font-heading">
+          <i class="fa-solid fa-clock-rotate-left text-amber-400"></i> ประวัติการกรอก 5 ครั้งล่าสุด
+        </h3>
+        <button onclick="closeHistoryModal()" class="text-slate-300 hover:text-white text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="historyList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+          <!-- Dynamic History Items -->
+        </div>
+        <div class="flex justify-between items-center pt-2 border-t text-xs">
+          <button onclick="clearHistory()" class="text-rose-600 hover:underline flex items-center gap-1">
+            <i class="fa-solid fa-trash-can"></i> ล้างประวัติทั้งหมด
+          </button>
+          <button onclick="closeHistoryModal()" class="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 rounded text-slate-700 font-medium">
+            ปิด
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // State of line items
     let items = [
       { desc: "ค่าบริการจัดการแคมเปญการตลาดและประสานงาน Influencer", qty: 1, price: 35000 }
     ];
 
-    // Helper: Generate Invoice Number from date (INV-YYYYMMDD-001)
+    let currentLogoBase64 = "";
+    let currentSigBase64 = "";
+
+    // Generate Invoice Number from date (INV-YYYYMMDD-001)
     function generateInvoiceNumber(dateStr) {
       if (!dateStr) return "INV-001";
       const cleanDate = dateStr.replace(/-/g, '');
       return `INV-${cleanDate}-001`;
     }
-
-    // Initialize Default Dates (Today & +30 Days)
-    const today = new Date();
-    const todayIso = today.toISOString().split('T')[0];
-    document.getElementById('invoiceDate').value = todayIso;
-    document.getElementById('invoiceNumber').value = generateInvoiceNumber(todayIso);
-
-    // Default working period dates (current month)
-    const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
-    const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().split('T')[0];
-    document.getElementById('workStartDate').value = firstDayOfMonth;
-    document.getElementById('workEndDate').value = lastDayOfMonth;
 
     // Auto set Due Date = +30 days
     function calculateDueDate(isoDateStr) {
@@ -529,7 +525,236 @@
       d.setDate(d.getDate() + 30);
       return d.toISOString().split('T')[0];
     }
+
+    // Date formatting (DD/MM/YYYY)
+    function formatDate(isoStr) {
+      if (!isoStr) return "-";
+      const [y, m, d] = isoStr.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    // Number format helper
+    function fmt(val) {
+      return Number(val).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // Show Toast Notification
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.innerText = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2500);
+    }
+
+    // ==========================================
+    // History & Auto-Save Management (Max 5 entries)
+    // ==========================================
+    const HISTORY_KEY = 'invoice_history_v1';
+
+    function getHistory() {
+      try {
+        const stored = localStorage.getItem(HISTORY_KEY);
+        return stored ? JSON.parse(stored) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveToHistory(record) {
+      let history = getHistory();
+      // Remove any duplicate invoice number
+      history = history.filter(h => h.invoiceNumber !== record.invoiceNumber);
+      // Prepend to top
+      history.unshift(record);
+      // Keep max 5
+      if (history.length > 5) {
+        history = history.slice(0, 5);
+      }
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      updateHistoryBadge();
+    }
+
+    function updateHistoryBadge() {
+      const history = getHistory();
+      document.getElementById('historyBadge').innerText = history.length;
+    }
+
+    function collectCurrentFormData() {
+      return {
+        timestamp: new Date().toLocaleString('th-TH'),
+        issuerName: document.getElementById('issuerName').value,
+        issuerAddress: document.getElementById('issuerAddress').value,
+        issuerPhone: document.getElementById('issuerPhone').value,
+        issuerEmail: document.getElementById('issuerEmail').value,
+        issuerTaxId: document.getElementById('issuerTaxId').value,
+        logoBase64: currentLogoBase64,
+        sigBase64: currentSigBase64,
+        
+        projectGame: document.getElementById('projectGame').value,
+        projectDetails: document.getElementById('projectDetails').value,
+        workStartDate: document.getElementById('workStartDate').value,
+        workEndDate: document.getElementById('workEndDate').value,
+        
+        payBank: document.getElementById('payBank').value,
+        payBranch: document.getElementById('payBranch').value,
+        payAccountName: document.getElementById('payAccountName').value,
+        payAccountNo: document.getElementById('payAccountNo').value,
+        
+        invoiceDate: document.getElementById('invoiceDate').value,
+        dueDate: document.getElementById('dueDate').value,
+        invoiceNumber: document.getElementById('invoiceNumber').value,
+        
+        items: JSON.parse(JSON.stringify(items)),
+        discount: document.getElementById('discountInput').value,
+        vatOption: document.getElementById('vatOption').value,
+        whtOption: document.getElementById('whtOption').value
+      };
+    }
+
+    function manualSaveHistory() {
+      const data = collectCurrentFormData();
+      saveToHistory(data);
+      showToast('บันทึกข้อมูลเข้าประวัติแล้ว (1 ใน 5 ครั้งล่าสุด)');
+    }
+
+    function loadFromHistory(index) {
+      const history = getHistory();
+      const rec = history[index];
+      if (!rec) return;
+
+      document.getElementById('issuerName').value = rec.issuerName || "";
+      document.getElementById('issuerAddress').value = rec.issuerAddress || "";
+      document.getElementById('issuerPhone').value = rec.issuerPhone || "";
+      document.getElementById('issuerEmail').value = rec.issuerEmail || "";
+      document.getElementById('issuerTaxId').value = rec.issuerTaxId || "";
+      
+      currentLogoBase64 = rec.logoBase64 || "";
+      const logoPrev = document.getElementById('previewLogo');
+      if (currentLogoBase64) {
+        logoPrev.src = currentLogoBase64;
+        logoPrev.classList.remove('hidden');
+      } else {
+        logoPrev.src = "";
+        logoPrev.classList.add('hidden');
+      }
+
+      currentSigBase64 = rec.sigBase64 || "";
+      const sigPrev = document.getElementById('previewSignature');
+      const btnRemoveSig = document.getElementById('btnRemoveSig');
+      if (currentSigBase64) {
+        sigPrev.src = currentSigBase64;
+        sigPrev.classList.remove('hidden');
+        btnRemoveSig.classList.remove('hidden');
+      } else {
+        sigPrev.src = "";
+        sigPrev.classList.add('hidden');
+        btnRemoveSig.classList.add('hidden');
+      }
+
+      document.getElementById('projectGame').value = rec.projectGame || "Ragnarok Online (Class4)";
+      document.getElementById('projectDetails').value = rec.projectDetails || "";
+      document.getElementById('workStartDate').value = rec.workStartDate || "";
+      document.getElementById('workEndDate').value = rec.workEndDate || "";
+
+      document.getElementById('payBank').value = rec.payBank || "";
+      document.getElementById('payBranch').value = rec.payBranch || "";
+      document.getElementById('payAccountName').value = rec.payAccountName || "";
+      document.getElementById('payAccountNo').value = rec.payAccountNo || "";
+
+      document.getElementById('invoiceDate').value = rec.invoiceDate || "";
+      document.getElementById('dueDate').value = rec.dueDate || "";
+      document.getElementById('invoiceNumber').value = rec.invoiceNumber || "";
+
+      items = rec.items && rec.items.length > 0 ? rec.items : [{ desc: "", qty: 1, price: 0 }];
+      document.getElementById('discountInput').value = rec.discount || 0;
+      document.getElementById('vatOption').value = rec.vatOption || 'none';
+      document.getElementById('whtOption').value = rec.whtOption || '3';
+
+      renderInputItems();
+      updateInvoicePreview();
+      closeHistoryModal();
+      showToast('โหลดข้อมูลจากประวัติเรียบร้อย');
+    }
+
+    function openHistoryModal() {
+      const history = getHistory();
+      const listContainer = document.getElementById('historyList');
+      listContainer.innerHTML = "";
+
+      if (history.length === 0) {
+        listContainer.innerHTML = `
+          <div class="text-center py-8 text-slate-400 text-xs">
+            <i class="fa-solid fa-folder-open text-2xl mb-1 block"></i>
+            ยังไม่มีประวัติการบันทึก (ระบบจะจำสูงสุด 5 ครั้งล่าสุด)
+          </div>
+        `;
+      } else {
+        history.forEach((h, idx) => {
+          let total = 0;
+          if (h.items) h.items.forEach(it => total += (it.qty * it.price));
+
+          const itemDiv = document.createElement('div');
+          itemDiv.className = "flex items-center justify-between p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs hover:border-indigo-400 transition";
+          itemDiv.innerHTML = `
+            <div>
+              <p class="font-bold text-slate-900 font-mono">${h.invoiceNumber || 'ไม่ระบุเลขที่'}</p>
+              <p class="text-[11px] text-indigo-700 font-medium">${h.projectGame || '-'} ${h.projectDetails ? '(' + h.projectDetails + ')' : ''}</p>
+              <p class="text-[10px] text-slate-400">บันทึกเมื่อ: ${h.timestamp} | ยอด: ${fmt(total)} บาท</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="loadFromHistory(${idx})" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[11px] font-semibold">
+                โหลด
+              </button>
+              <button onclick="deleteHistoryItem(${idx})" class="p-1 text-slate-400 hover:text-rose-500">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          `;
+          listContainer.appendChild(itemDiv);
+        });
+      }
+
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+
+    function deleteHistoryItem(idx) {
+      let history = getHistory();
+      history.splice(idx, 1);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      updateHistoryBadge();
+      openHistoryModal();
+    }
+
+    function clearHistory() {
+      if (confirm('คุณต้องการล้างประวัติที่บันทึกไว้ทั้งหมดใช่หรือไม่?')) {
+        localStorage.removeItem(HISTORY_KEY);
+        updateHistoryBadge();
+        openHistoryModal();
+      }
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModal').classList.add('hidden');
+    }
+
+    // ==========================================
+    // Core Invoice Logic
+    // ==========================================
+
+    // Initialize Default Dates (Today & +30 Days)
+    const today = new Date();
+    const todayIso = today.toISOString().split('T')[0];
+    document.getElementById('invoiceDate').value = todayIso;
+    document.getElementById('invoiceNumber').value = generateInvoiceNumber(todayIso);
     document.getElementById('dueDate').value = calculateDueDate(todayIso);
+
+    // Default working period: this month
+    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+    document.getElementById('workStartDate').value = firstDay;
+    document.getElementById('workEndDate').value = todayIso;
 
     // When Invoice Date changes, recalculate Due Date & Invoice Number
     document.getElementById('invoiceDate').addEventListener('change', function(e) {
@@ -541,15 +766,17 @@
       }
     });
 
+    // Add new row input
     function addItem() {
-      if (items.length >= 7) {
-        alert("เพื่อให้อยู่ในหน้า A4 1 หน้าพอดี แนะนำไม่เกิน 6-7 รายการครับ");
+      if (items.length >= 6) {
+        alert("เพื่อให้อยู่ในหน้า A4 1 หน้าพอดี แนะนำไม่เกิน 5-6 รายการครับ");
       }
       items.push({ desc: "", qty: 1, price: 0 });
       renderInputItems();
       updateInvoicePreview();
     }
 
+    // Remove row input
     function removeItem(index) {
       if (items.length > 1) {
         items.splice(index, 1);
@@ -558,6 +785,7 @@
       }
     }
 
+    // Render left panel items input
     function renderInputItems() {
       const container = document.getElementById('itemInputsContainer');
       container.innerHTML = "";
@@ -599,80 +827,6 @@
       updateInvoicePreview();
     }
 
-    // Thai Baht Text conversion algorithm
-    function thaiBahtText(num) {
-      if (isNaN(num)) return "ศูนย์บาทถ้วน";
-      const digits = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
-      const positions = ["", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน", "ล้าน"];
-
-      num = parseFloat(num).toFixed(2);
-      const [bahtStr, satangStr] = num.split(".");
-
-      function readGroup(str) {
-        let res = "";
-        const len = str.length;
-        for (let i = 0; i < len; i++) {
-          const n = parseInt(str[i]);
-          const pos = len - i - 1;
-          if (n !== 0) {
-            if (pos === 1 && n === 1) {
-              res += "สิบ";
-            } else if (pos === 1 && n === 2) {
-              res += "ยี่สิบ";
-            } else if (pos === 0 && n === 1 && len > 1 && str[len - 2] !== '0') {
-              res += "เอ็ด";
-            } else {
-              res += digits[n] + positions[pos];
-            }
-          }
-        }
-        return res;
-      }
-
-      let result = "";
-      const bahtInt = parseInt(bahtStr);
-      if (bahtInt === 0) {
-        result = "ศูนย์บาท";
-      } else {
-        let remain = bahtStr;
-        while (remain.length > 0) {
-          const cut = remain.length > 6 ? remain.length - 6 : 0;
-          groupParts.unshift(remain.slice(cut));
-          remain = remain.slice(0, cut);
-        }
-        let groupParts = [];
-        let r = bahtStr;
-        while (r.length > 0) {
-          const cut = r.length > 6 ? r.length - 6 : 0;
-          groupParts.unshift(r.slice(cut));
-          r = r.slice(0, cut);
-        }
-        groupParts.forEach((grp, idx) => {
-          result += readGroup(grp);
-          if (idx < groupParts.length - 1) result += "ล้าน";
-        });
-        result += "บาท";
-      }
-
-      const satangInt = parseInt(satangStr);
-      if (satangInt === 0) {
-        result += "ถ้วน";
-      } else {
-        result += readGroup(satangStr) + "สตางค์";
-      }
-      return result;
-    }
-
-    function fmt(val) {
-      return Number(val).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function formatDate(isoStr) {
-      if (!isoStr) return "-";
-      const [y, m, d] = isoStr.split("-");
-      return `${d}/${m}/${y}`;
-    }
-
     function updateInvoicePreview() {
       // Issuer info
       document.getElementById('prevIssuerName').innerText = document.getElementById('issuerName').value || "ชื่อผู้ออกเอกสาร";
@@ -680,44 +834,38 @@
       
       const phone = document.getElementById('issuerPhone').value;
       document.getElementById('prevIssuerPhone').innerText = phone ? `โทร: ${phone}` : "";
-
+      
       const email = document.getElementById('issuerEmail').value;
       document.getElementById('prevIssuerEmail').innerText = email ? `อีเมล: ${email}` : "";
-      
+
       const taxId = document.getElementById('issuerTaxId').value;
       document.getElementById('prevIssuerTaxId').innerText = taxId ? `TAX ID: ${taxId}` : "TAX ID: -";
-
-      // Project info: Selected Game + Campaign details
-      const selectedGame = document.getElementById('gameSelect').value;
-      const projectDetail = document.getElementById('projectDetail').value.trim();
-      document.getElementById('prevGameName').innerText = selectedGame;
-      document.getElementById('prevProjectDetail').innerText = projectDetail ? `- ${projectDetail}` : "";
-
-      // Working Period
-      const startD = document.getElementById('workStartDate').value;
-      const endD = document.getElementById('workEndDate').value;
-      const periodElem = document.getElementById('prevWorkPeriod');
-      const periodContainer = document.getElementById('prevWorkPeriodContainer');
-
-      if (startD || endD) {
-        periodContainer.classList.remove('hidden');
-        const formattedStart = startD ? formatDate(startD) : "ไม่ระบุ";
-        const formattedEnd = endD ? formatDate(endD) : "ไม่ระบุ";
-        periodElem.innerText = `${formattedStart} ถึง ${formattedEnd}`;
-      } else {
-        periodContainer.classList.add('hidden');
-      }
-
-      // Payment Details: Bank, Account Name, Account No., Branch
-      document.getElementById('prevPayBank').innerText = document.getElementById('payBank').value || "-";
-      document.getElementById('prevPayAccName').innerText = document.getElementById('payAccName').value || "-";
-      document.getElementById('prevPayAccNo').innerText = document.getElementById('payAccNo').value || "-";
-      document.getElementById('prevPayBranch').innerText = document.getElementById('payBranch').value || "-";
 
       // Meta info
       document.getElementById('prevInvoiceNo').innerText = document.getElementById('invoiceNumber').value || "-";
       document.getElementById('prevInvoiceDate').innerText = formatDate(document.getElementById('invoiceDate').value);
       document.getElementById('prevDueDate').innerText = formatDate(document.getElementById('dueDate').value);
+
+      // Project info
+      const gameTitle = document.getElementById('projectGame').value;
+      const details = document.getElementById('projectDetails').value;
+      document.getElementById('prevProjectGame').innerText = gameTitle;
+      document.getElementById('prevProjectDetails').innerText = details ? `- ${details}` : "";
+
+      const startD = document.getElementById('workStartDate').value;
+      const endD = document.getElementById('workEndDate').value;
+      if (startD || endD) {
+        document.getElementById('prevPeriodWrapper').classList.remove('hidden');
+        document.getElementById('prevWorkPeriod').innerText = `ระยะเวลาการทำงาน: ${formatDate(startD)} ถึง ${formatDate(endD)}`;
+      } else {
+        document.getElementById('prevPeriodWrapper').classList.add('hidden');
+      }
+
+      // Payment info
+      document.getElementById('prevPayBank').innerText = document.getElementById('payBank').value || "-";
+      document.getElementById('prevPayBranch').innerText = document.getElementById('payBranch').value || "-";
+      document.getElementById('prevPayAccountName').innerText = document.getElementById('payAccountName').value || "-";
+      document.getElementById('prevPayAccountNo').innerText = document.getElementById('payAccountNo').value || "-";
 
       // Render table rows
       const tbody = document.getElementById('previewItemsBody');
@@ -801,77 +949,65 @@
       if (file) {
         const reader = new FileReader();
         reader.onload = function(event) {
-          preview.src = event.target.result;
+          currentLogoBase64 = event.target.result;
+          preview.src = currentLogoBase64;
           preview.classList.remove('hidden');
         };
         reader.readAsDataURL(file);
-      } else {
-        preview.src = "";
-        preview.classList.add('hidden');
       }
     });
 
-    // Issuer signature image preview
-    document.getElementById('signatureInput').addEventListener('change', function(e) {
+    // Signature image upload & removal
+    document.getElementById('sigInput').addEventListener('change', function(e) {
       const file = e.target.files[0];
       const preview = document.getElementById('previewSignature');
-      const removeBtn = document.getElementById('btnRemoveSignature');
+      const btnRemoveSig = document.getElementById('btnRemoveSig');
       if (file) {
         const reader = new FileReader();
         reader.onload = function(event) {
-          preview.src = event.target.result;
+          currentSigBase64 = event.target.result;
+          preview.src = currentSigBase64;
           preview.classList.remove('hidden');
-          removeBtn.classList.remove('hidden');
+          btnRemoveSig.classList.remove('hidden');
         };
         reader.readAsDataURL(file);
-      } else {
-        preview.src = "";
-        preview.classList.add('hidden');
-        removeBtn.classList.add('hidden');
       }
     });
 
-    // Remove signature function
     function removeSignature() {
-      const input = document.getElementById('signatureInput');
+      currentSigBase64 = "";
+      document.getElementById('sigInput').value = "";
       const preview = document.getElementById('previewSignature');
-      const removeBtn = document.getElementById('btnRemoveSignature');
-      input.value = "";
       preview.src = "";
       preview.classList.add('hidden');
-      removeBtn.classList.add('hidden');
+      document.getElementById('btnRemoveSig').classList.add('hidden');
     }
 
-    // Validation before printing
+    // Print validation handler
     function handlePrint() {
       const taxId = document.getElementById('issuerTaxId').value.trim();
-      const email = document.getElementById('issuerEmail').value.trim();
       if (!taxId) {
-        alert("กรุณากรอก TAX ID / เลขประจำตัวผู้เสียภาษี ก่อนพิมพ์หรือบันทึกเอกสาร");
+        alert("กรุณากรอก TAX ID / เลขประจำตัวผู้เสียภาษี ของผู้ออกเอกสารก่อนพิมพ์");
         document.getElementById('issuerTaxId').focus();
         return;
       }
-      if (!email) {
-        alert("กรุณากรอกอีเมล (Email) ของผู้ออกเอกสาร");
-        document.getElementById('issuerEmail').focus();
-        return;
-      }
+      // Auto-save before print
+      saveToHistory(collectCurrentFormData());
       window.print();
     }
 
-    // Binding event listeners
-    const inputs = [
-      'issuerName', 'issuerAddress', 'issuerPhone', 'issuerEmail', 'issuerTaxId', 
-      'gameSelect', 'projectDetail', 'workStartDate', 'workEndDate',
-      'payBank', 'payAccName', 'payAccNo', 'payBranch',
-      'invoiceNumber', 'discountInput', 'vatOption', 'whtOption'
-    ];
+    // Event listeners
+    const inputs = ['issuerName', 'issuerAddress', 'issuerPhone', 'issuerEmail', 'issuerTaxId', 
+                    'projectGame', 'projectDetails', 'workStartDate', 'workEndDate',
+                    'payBank', 'payBranch', 'payAccountName', 'payAccountNo',
+                    'invoiceNumber', 'discountInput', 'vatOption', 'whtOption'];
     inputs.forEach(id => {
       document.getElementById(id).addEventListener('input', updateInvoicePreview);
       document.getElementById(id).addEventListener('change', updateInvoicePreview);
     });
 
-    // Initial render
+    // Initialize Badge and View
+    updateHistoryBadge();
     renderInputItems();
     updateInvoicePreview();
   </script>
