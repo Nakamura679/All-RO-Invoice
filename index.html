@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
+
   <style>
     body {
       font-family: 'Sarabun', sans-serif;
@@ -17,7 +17,7 @@
     h1, h2, h3, h4, .font-heading {
       font-family: 'Prompt', sans-serif;
     }
-    
+
     /* A4 Preview Container */
     .a4-sheet {
       width: 210mm;
@@ -112,7 +112,7 @@
 
     <!-- LEFT PANEL: Editor Inputs (No-Print) -->
     <div class="lg:col-span-5 space-y-4 no-print">
-      
+
       <!-- Issuer Profile -->
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-2.5">
         <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2 font-heading border-b pb-2">
@@ -175,6 +175,7 @@
               <option value="Ragnarok Online (Class4)">Ragnarok Online (Class4)</option>
               <option value="Ragnarok Classic">Ragnarok Classic</option>
               <option value="Ragnarok Landverse">Ragnarok Landverse</option>
+              <option value="Ragnarok Landverse Classic">Ragnarok Landverse Classic</option>
             </select>
           </div>
           <div>
@@ -221,7 +222,7 @@
             <input type="text" id="payAccountNo" class="w-full mt-1 px-2.5 py-1.5 border border-slate-300 rounded-md font-mono" value="098-7-65432-1">
           </div>
           <p class="text-[11px] text-rose-600 font-bold mt-1 flex items-start gap-1">
-            <i class="fa-solid fa-triangle-exclamation mt-0.5"></i> 
+            <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
             <span>ผู้รับเงินต้องตรงกับสัญญาเท่านั้น ถ้าต้องการเปลี่ยนต้องติดต่อก่อน 30 วันล่วงหน้า</span>
           </p>
         </div>
@@ -316,10 +317,10 @@
     <!-- RIGHT PANEL: A4 Document Sheet (Strict 1 Page) -->
     <div class="preview-wrapper lg:col-span-7 flex justify-center">
       <div class="a4-sheet" id="invoiceSheet">
-        
+
         <!-- TOP SECTION -->
         <div class="flex-1 flex flex-col justify-start">
-          
+
           <!-- Sheet Header -->
           <div class="flex justify-between items-start border-b border-slate-200 pb-2.5">
             <div class="flex items-start gap-3">
@@ -370,7 +371,7 @@
               <span id="prevProjectDetails" class="text-slate-700 font-medium"></span>
             </div>
             <div class="text-slate-600 font-medium text-[9px] flex items-center gap-1" id="prevPeriodWrapper">
-              <i class="fa-regular fa-calendar-check text-indigo-600"></i> 
+              <i class="fa-regular fa-calendar-check text-indigo-600"></i>
               <span id="prevWorkPeriod"></span>
             </div>
           </div>
@@ -393,7 +394,7 @@
 
           <!-- Financial Totals & Payment Info Section -->
           <div class="grid grid-cols-12 gap-3 mt-1.5 pt-1.5 border-t border-slate-200">
-            
+
             <!-- LEFT: Bank Info -->
             <div class="col-span-7">
               <div class="bg-emerald-50/60 p-2 rounded-lg border border-emerald-300 text-[10px] space-y-0.5">
@@ -592,21 +593,21 @@
         issuerTaxId: document.getElementById('issuerTaxId').value,
         logoBase64: currentLogoBase64,
         sigBase64: currentSigBase64,
-        
+
         projectGame: document.getElementById('projectGame').value,
         projectDetails: document.getElementById('projectDetails').value,
         workStartDate: document.getElementById('workStartDate').value,
         workEndDate: document.getElementById('workEndDate').value,
-        
+
         payBank: document.getElementById('payBank').value,
         payBranch: document.getElementById('payBranch').value,
         payAccountName: document.getElementById('payAccountName').value,
         payAccountNo: document.getElementById('payAccountNo').value,
-        
+
         invoiceDate: document.getElementById('invoiceDate').value,
         dueDate: document.getElementById('dueDate').value,
         invoiceNumber: document.getElementById('invoiceNumber').value,
-        
+
         items: JSON.parse(JSON.stringify(items)),
         discount: document.getElementById('discountInput').value,
         vatOption: document.getElementById('vatOption').value,
@@ -630,7 +631,7 @@
       document.getElementById('issuerPhone').value = rec.issuerPhone || "";
       document.getElementById('issuerEmail').value = rec.issuerEmail || "";
       document.getElementById('issuerTaxId').value = rec.issuerTaxId || "";
-      
+
       currentLogoBase64 = rec.logoBase64 || "";
       const logoPrev = document.getElementById('previewLogo');
       if (currentLogoBase64) {
@@ -795,21 +796,21 @@
         itemRow.className = "flex gap-1.5 items-center bg-slate-50 p-1.5 rounded-lg border border-slate-200";
         itemRow.innerHTML = `
           <div class="flex-1">
-            <input type="text" placeholder="ชื่อรายการ" 
-              class="w-full px-2 py-1 border border-slate-300 rounded text-xs" 
+            <input type="text" placeholder="ชื่อรายการ"
+              class="w-full px-2 py-1 border border-slate-300 rounded text-xs"
               value="${item.desc}" oninput="updateItemField(${index}, 'desc', this.value)">
           </div>
           <div class="w-14">
-            <input type="number" min="1" placeholder="จน." 
-              class="w-full px-1.5 py-1 border border-slate-300 rounded text-xs text-right font-mono" 
+            <input type="number" min="1" placeholder="จน."
+              class="w-full px-1.5 py-1 border border-slate-300 rounded text-xs text-right font-mono"
               value="${item.qty}" oninput="updateItemField(${index}, 'qty', this.value)">
           </div>
           <div class="w-20">
-            <input type="number" min="0" step="any" placeholder="ราคา" 
-              class="w-full px-1.5 py-1 border border-slate-300 rounded text-xs text-right font-mono" 
+            <input type="number" min="0" step="any" placeholder="ราคา"
+              class="w-full px-1.5 py-1 border border-slate-300 rounded text-xs text-right font-mono"
               value="${item.price}" oninput="updateItemField(${index}, 'price', this.value)">
           </div>
-          <button type="button" onclick="removeItem(${index})" 
+          <button type="button" onclick="removeItem(${index})"
             class="text-slate-400 hover:text-red-500 p-1 text-xs ${items.length === 1 ? 'invisible' : ''}">
             <i class="fa-solid fa-trash-can"></i>
           </button>
@@ -831,10 +832,10 @@
       // Issuer info
       document.getElementById('prevIssuerName').innerText = document.getElementById('issuerName').value || "ชื่อผู้ออกเอกสาร";
       document.getElementById('prevIssuerAddress').innerText = document.getElementById('issuerAddress').value || "";
-      
+
       const phone = document.getElementById('issuerPhone').value;
       document.getElementById('prevIssuerPhone').innerText = phone ? `โทร: ${phone}` : "";
-      
+
       const email = document.getElementById('issuerEmail').value;
       document.getElementById('prevIssuerEmail').innerText = email ? `อีเมล: ${email}` : "";
 
@@ -997,7 +998,7 @@
     }
 
     // Event listeners
-    const inputs = ['issuerName', 'issuerAddress', 'issuerPhone', 'issuerEmail', 'issuerTaxId', 
+    const inputs = ['issuerName', 'issuerAddress', 'issuerPhone', 'issuerEmail', 'issuerTaxId',
                     'projectGame', 'projectDetails', 'workStartDate', 'workEndDate',
                     'payBank', 'payBranch', 'payAccountName', 'payAccountNo',
                     'invoiceNumber', 'discountInput', 'vatOption', 'whtOption'];
